@@ -15,50 +15,50 @@ import { Application, Container, Sprite, Assets } from "pixi.js";
   pixiCanvas.appendChild(app.canvas);
 
   const texture = await Assets.load("./assets/bunny.png");
-
+  const spriteWidth = 180;
+  const spriteHeight = 130;
   let speed = 0;
   let isSpinning = false;
 
-  const group = new Container();
-
-  const cellWidth = 120;
-  const cellHeight = 100;
-
-  for (let i = 0; i < 6; i++) {
-    const sprite = new Sprite(texture);
-    sprite.x = cellWidth + cellWidth / 2;
-    sprite.y = i * cellHeight + cellHeight / 2;
-    group.addChild(sprite);
+  let reels = [];
+  for (let i = 0; i < 5; i++) {
+    const reel = new Container();
+    reels.push(reel);
+    reel.x = i * spriteWidth; //why are we multiplying
+    for (let j = 0; j < 3; j++) {
+      const sprite = new Sprite(texture);
+      sprite.y = j * spriteHeight;
+      reel.addChild(sprite);
+    }
   }
 
-  app.ticker.add((ticker) => {
-    group.y += speed;
-    for (let i = 0; i < group.children.length; i++) {
-      if (group.y + group.children[i].y > app.screen.height) {
-        group.children[i].y = group.children[i].y - 6 * cellHeight;
+  app.ticker.add(() => {
+    for (let i = 0; i < reels.length; i++) {
+      for (let j = 0; j < reels[i].children.length; j++) {
+        reels[i].children[j].y += speed;
+        if (reels[i].children[j].y > app.screen.height) {
+          reels[i].children[j].y -= app.screen.height + spriteHeight;
+        }
       }
     }
-
     if (!isSpinning) {
-      speed = speed * 0.95;
-      if (speed < 0.05) {
-        speed = 0;
-      }
+      speed *= 0.95;
     }
   });
 
   app.ticker.start();
 
   const button = document.querySelector("#button");
-
-  button.addEventListener("click", (e) => {
+  button.addEventListener("click", () => {
     if (!isSpinning) {
       isSpinning = true;
-      speed = 10;
     } else {
       isSpinning = false;
     }
+    if (isSpinning) {
+      speed = 10;
+    }
   });
 
-  app.stage.addChild(group);
+  app.stage.addChild(...reels);
 })();
