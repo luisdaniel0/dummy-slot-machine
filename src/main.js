@@ -24,7 +24,7 @@ import { Application, Container, Sprite, Assets } from "pixi.js";
   for (let i = 0; i < 5; i++) {
     const reel = new Container();
     reels.push(reel);
-    reel.x = i * spriteWidth; //why are we multiplying
+    reel.x = i * spriteWidth;
     for (let j = 0; j < 3; j++) {
       const sprite = new Sprite(texture);
       sprite.y = j * spriteHeight;
