@@ -17,13 +17,11 @@ import { Application, Container, Sprite, Assets } from "pixi.js";
   const texture = await Assets.load("./assets/bunny.png");
   const spriteWidth = 180;
   const spriteHeight = 130;
-  let speed = 0;
-  let isSpinning = false;
 
   let reels = [];
   for (let i = 0; i < 5; i++) {
     const reel = new Container();
-    reels.push(reel);
+    reels.push({ container: reel, isSpinning: false, speed: 0 });
     reel.x = i * spriteWidth;
     for (let j = 0; j < 3; j++) {
       const sprite = new Sprite(texture);
@@ -34,15 +32,15 @@ import { Application, Container, Sprite, Assets } from "pixi.js";
 
   app.ticker.add(() => {
     for (let i = 0; i < reels.length; i++) {
-      for (let j = 0; j < reels[i].children.length; j++) {
-        reels[i].children[j].y += speed;
-        if (reels[i].children[j].y > app.screen.height) {
-          reels[i].children[j].y -= app.screen.height + spriteHeight;
+      for (let j = 0; j < reels[i].container.children.length; j++) {
+        reels[i].container.children[j].y += reels[i].speed;
+        if (reels[i].container.children[j].y > app.screen.height) {
+          reels[i].container.children[j].y -= app.screen.height + spriteHeight;
         }
       }
-    }
-    if (!isSpinning) {
-      speed *= 0.95;
+      if (!reels[i].isSpinning) {
+        reels[i].speed *= 0.95;
+      }
     }
   });
 
@@ -50,15 +48,20 @@ import { Application, Container, Sprite, Assets } from "pixi.js";
 
   const button = document.querySelector("#button");
   button.addEventListener("click", () => {
-    if (!isSpinning) {
-      isSpinning = true;
+    const alreadySpinning = reels[0].isSpinning;
+    if (!alreadySpinning) {
+      reels.forEach((reel) => {
+        reel.isSpinning = true;
+        reel.speed = 10;
+      });
     } else {
-      isSpinning = false;
-    }
-    if (isSpinning) {
-      speed = 10;
+      for (let i = 0; i < reels.length; i++) {
+        setTimeout(() => {
+          reels[i].isSpinning = false;
+        }, i * 300);
+      }
     }
   });
 
-  app.stage.addChild(...reels);
+  app.stage.addChild(...reels.map((r) => r.container));
 })();
