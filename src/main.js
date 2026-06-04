@@ -59,7 +59,20 @@ const SYMBOL_SIZE = 150;
 
   const margin = (app.screen.height - SYMBOL_SIZE * 3) / 2;
   reelContainer.y = margin;
+  //centering formula: (total width - content width)/2
   reelContainer.x = Math.round((app.screen.width - REEL_WIDTH * 5) / 2);
+
+  app.ticker.add(() => {
+    for (let i = 0; i < reels.length; i++) {
+      reels[i].position += 0.005;
+      for (let j = 0; j < reels[i].symbols.length; j++) {
+        reels[i].symbols[j].y =
+          ((reels[i].position * SYMBOL_SIZE + j * SYMBOL_SIZE) %
+            (4 * SYMBOL_SIZE)) -
+          SYMBOL_SIZE;
+      }
+    }
+  });
 
   app.stage.addChild(reelContainer);
 })();
